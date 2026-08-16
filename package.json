@@ -1,0 +1,19 @@
+{
+  "name": "property-pilot-ai",
+  "version": "1.0.0",
+  "description": "AI chat agent that qualifies real-estate leads for a demo agency. Portfolio piece built with Claude.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["ai-agent", "claude", "lead-generation", "real-estate", "portfolio"],
+  "author": "David Santiago Rodriguez Prieto",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.117.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1"
+  }
+}

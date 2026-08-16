@@ -1,0 +1,46 @@
+[
+  {
+    "id": "PC-101",
+    "title": "Apartamento moderno en Chapinero",
+    "type": "Apartamento",
+    "price_usd": 185000,
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "area_m2": 78,
+    "neighborhood": "Chapinero",
+    "highlights": ["Vista a la ciudad", "Gimnasio en el edificio", "Cerca de TransMilenio"]
+  },
+  {
+    "id": "PC-102",
+    "title": "Casa familiar en Cedritos",
+    "type": "Casa",
+    "price_usd": 320000,
+    "bedrooms": 4,
+    "bathrooms": 3,
+    "area_m2": 210,
+    "neighborhood": "Cedritos",
+    "highlights": ["Patio privado", "Zona residencial tranquila", "Cerca de colegios"]
+  },
+  {
+    "id": "PC-103",
+    "title": "Estudio para inversión en Usaquén",
+    "type": "Estudio",
+    "price_usd": 98000,
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "area_m2": 42,
+    "neighborhood": "Usaquén",
+    "highlights": ["Ideal para arrendar", "Amenidades compartidas", "Alta plusvalía"]
+  },
+  {
+    "id": "PC-104",
+    "title": "Penthouse en Rosales",
+    "type": "Penthouse",
+    "price_usd": 540000,
+    "bedrooms": 3,
+    "bathrooms": 3,
+    "area_m2": 190,
+    "neighborhood": "Rosales",
+    "highlights": ["Terraza privada", "Acabados de lujo", "Vista panorámica"]
+  }
+]

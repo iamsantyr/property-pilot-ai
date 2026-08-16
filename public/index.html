@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prieto & Co. Real Estate — Encuentra tu próximo hogar</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">Prieto<span>&amp;Co.</span></div>
+      <div class="nav-tag">Bienes raíces en Bogotá</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <h1>Encuentra tu próxima propiedad en Bogotá</h1>
+      <p>Habla con Ana, nuestra asesora virtual, y te ayudamos a encontrar exactamente lo que buscas — sin llamadas frías ni formularios largos.</p>
+      <button class="cta" id="openChatCta">Hablar con Ana ahora →</button>
+    </div>
+  </section>
+
+  <section class="listings">
+    <h2>Propiedades disponibles</h2>
+    <div class="grid" id="listingsGrid"></div>
+  </section>
+
+  <footer class="footer">
+    <p>Prieto &amp; Co. Real Estate · Demo de portafolio construido con Claude · <a href="https://github.com/iamsantyr" target="_blank" rel="noopener">github.com/iamsantyr</a></p>
+  </footer>
+
+  <button id="chatBubble" class="chat-bubble" aria-label="Abrir chat">💬</button>
+
+  <div id="chatPanel" class="chat-panel hidden">
+    <div class="chat-header">
+      <div>
+        <strong>Ana</strong>
+        <div class="chat-subtitle">Asesora virtual · Prieto &amp; Co.</div>
+      </div>
+      <button id="closeChat" aria-label="Cerrar chat">✕</button>
+    </div>
+    <div id="chatMessages" class="chat-messages"></div>
+    <form id="chatForm" class="chat-form">
+      <input id="chatInput" type="text" placeholder="Escribe tu mensaje..." autocomplete="off" />
+      <button type="submit">Enviar</button>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
