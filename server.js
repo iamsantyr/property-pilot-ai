@@ -9,6 +9,7 @@ const fs = require("fs");
 const Anthropic = require("@anthropic-ai/sdk");
 
 const app = express();
+app.set("trust proxy", 1); // needed behind Render's proxy so req.ip is the real visitor IP
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
@@ -16,6 +17,36 @@ app.use(express.static(path.join(__dirname, "public")));
 const PORT = process.env.PORT || 3000;
 const ADMIN_KEY = process.env.ADMIN_KEY || "changeme";
 const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-4-5-20250929";
+
+// --- Cost & abuse protection -------------------------------------------
+// This is a public demo paid for out of pocket, so every path that spends
+// real API budget is capped. Each check below runs BEFORE any Anthropic
+// call, so a blocked request costs nothing.
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const RATE_LIMIT_MAX_PER_IP = 8; // messages per visitor per window
+const MAX_MESSAGES_PER_CONVERSATION = 24; // ~12 exchanges, then wrap up
+const DAILY_CALL_LIMIT = Number(process.env.DAILY_CALL_LIMIT || 150); // hard ceiling on Anthropic calls/day
+
+const ipHits = new Map();
+let dailyCallCount = 0;
+let dailyCallDate = new Date().toISOString().slice(0, 10);
+
+function isRateLimited(ip) {
+  const now = Date.now();
+  const recent = (ipHits.get(ip) || []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  recent.push(now);
+  ipHits.set(ip, recent);
+  return recent.length > RATE_LIMIT_MAX_PER_IP;
+}
+
+function dailyCapReached() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== dailyCallDate) {
+    dailyCallDate = today;
+    dailyCallCount = 0;
+  }
+  return dailyCallCount >= DAILY_CALL_LIMIT;
+}
 
 const listings = JSON.parse(
   fs.readFileSync(path.join(__dirname, "data", "listings.json"), "utf-8")
@@ -87,6 +118,24 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
+    if (isRateLimited(req.ip)) {
+      return res.status(429).json({
+        error: "Estás enviando mensajes muy rápido. Espera unos minutos e inténtalo de nuevo.",
+      });
+    }
+    if (messages.length > MAX_MESSAGES_PER_CONVERSATION) {
+      return res.json({
+        reply:
+          "¡Gracias por toda la información! Con esto ya tengo lo necesario — un asesor humano continuará la conversación contigo.",
+      });
+    }
+    if (dailyCapReached()) {
+      return res.status(503).json({
+        error: "El asistente alcanzó su límite de uso por hoy. Vuelve mañana o escríbenos directamente.",
+      });
+    }
+
+    dailyCallCount++;
     const response = await client.messages.create({
       model: MODEL,
       max_tokens: 500,
@@ -103,6 +152,7 @@ app.post("/api/chat", async (req, res) => {
       leads.push(leadCaptured);
 
       // The model expects a tool_result to continue the conversation naturally.
+      dailyCallCount++;
       const followUp = await client.messages.create({
         model: MODEL,
         max_tokens: 300,
@@ -151,6 +201,15 @@ app.get("/api/admin/leads", (req, res) => {
 
 app.get("/api/listings", (req, res) => {
   res.json(listings);
+});
+
+// Quick visibility into the daily budget cap, so it's easy to confirm the
+// protection is working without digging through logs.
+app.get("/api/admin/usage", (req, res) => {
+  if (req.query.key !== ADMIN_KEY) {
+    return res.status(401).json({ error: "No autorizado" });
+  }
+  res.json({ date: dailyCallDate, callsToday: dailyCallCount, dailyLimit: DAILY_CALL_LIMIT });
 });
 
 app.listen(PORT, () => {
